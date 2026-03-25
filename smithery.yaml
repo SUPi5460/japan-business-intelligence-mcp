@@ -1,0 +1,17 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      ESTAT_APP_ID:
+        type: string
+        description: "e-Stat API key (free). Get it at https://www.e-stat.go.jp/api/ — Statistics Dashboard and Holiday tools work without this."
+    required: []
+  commandFunction:
+    - runtime: node
+      command: npx
+      args:
+        - "-y"
+        - "japan-business-intelligence-mcp"
+      env:
+        ESTAT_APP_ID: "{{config.ESTAT_APP_ID}}"
