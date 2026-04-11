@@ -62,7 +62,13 @@ export const isHolidayTool = {
     date: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format")
-      .refine((val) => !isNaN(new Date(val + "T00:00:00").getTime()), "Invalid date")
+      .refine((val) => {
+        const d = new Date(val + "T00:00:00");
+        if (isNaN(d.getTime())) return false;
+        // Check the parsed date matches input (catches 02-30 -> 03-01 rounding)
+        const [y, m, day] = val.split("-").map(Number);
+        return d.getFullYear() === y && d.getMonth() + 1 === m && d.getDate() === day;
+      }, "Invalid date")
       .describe("The date to check in YYYY-MM-DD format"),
   }),
   handler: async ({ date }: { date: string }) => {
@@ -103,7 +109,12 @@ export const isBusinessDayTool = {
     date: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format")
-      .refine((val) => !isNaN(new Date(val + "T00:00:00").getTime()), "Invalid date")
+      .refine((val) => {
+        const d = new Date(val + "T00:00:00");
+        if (isNaN(d.getTime())) return false;
+        const [y, m, day] = val.split("-").map(Number);
+        return d.getFullYear() === y && d.getMonth() + 1 === m && d.getDate() === day;
+      }, "Invalid date")
       .describe("The date to check in YYYY-MM-DD format"),
   }),
   handler: async ({ date }: { date: string }) => {
@@ -159,7 +170,12 @@ export const nextBusinessDayTool = {
     date: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format")
-      .refine((val) => !isNaN(new Date(val + "T00:00:00").getTime()), "Invalid date")
+      .refine((val) => {
+        const d = new Date(val + "T00:00:00");
+        if (isNaN(d.getTime())) return false;
+        const [y, m, day] = val.split("-").map(Number);
+        return d.getFullYear() === y && d.getMonth() + 1 === m && d.getDate() === day;
+      }, "Invalid date")
       .describe("The starting date in YYYY-MM-DD format"),
   }),
   handler: async ({ date }: { date: string }) => {
@@ -197,12 +213,22 @@ export const countBusinessDaysTool = {
     startDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format")
-      .refine((val) => !isNaN(new Date(val + "T00:00:00").getTime()), "Invalid date")
+      .refine((val) => {
+        const d = new Date(val + "T00:00:00");
+        if (isNaN(d.getTime())) return false;
+        const [y, m, day] = val.split("-").map(Number);
+        return d.getFullYear() === y && d.getMonth() + 1 === m && d.getDate() === day;
+      }, "Invalid date")
       .describe("Start date (inclusive) in YYYY-MM-DD format"),
     endDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format")
-      .refine((val) => !isNaN(new Date(val + "T00:00:00").getTime()), "Invalid date")
+      .refine((val) => {
+        const d = new Date(val + "T00:00:00");
+        if (isNaN(d.getTime())) return false;
+        const [y, m, day] = val.split("-").map(Number);
+        return d.getFullYear() === y && d.getMonth() + 1 === m && d.getDate() === day;
+      }, "Invalid date")
       .describe("End date (exclusive) in YYYY-MM-DD format"),
   }),
   handler: async ({

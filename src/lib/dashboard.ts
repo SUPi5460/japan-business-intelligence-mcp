@@ -29,11 +29,13 @@ export interface GetDataOptions {
   timePeriodFrom?: string;
   timePeriodTo?: string;
   lang?: "JP" | "EN";
+  maxResults?: number;
 }
 
 /** Options for getRegions. */
 export interface GetRegionsOptions {
   lang?: "JP" | "EN";
+  maxResults?: number;
 }
 
 /**
@@ -112,7 +114,7 @@ export class DashboardClient {
   async getData(
     indicatorCode: string,
     options?: GetDataOptions,
-  ): Promise<{ data: unknown[]; totalCount: number }> {
+  ): Promise<{ data: unknown[]; totalCount: number; truncated: boolean }> {
     const lang = options?.lang ?? "JP";
     const params = new URLSearchParams({
       IndicatorCode: indicatorCode,
@@ -149,8 +151,11 @@ export class DashboardClient {
       );
     }
 
-    const data = result.DATA_INF?.DATA_OBJ ?? [];
-    return { data, totalCount: data.length };
+    const allData = result.DATA_INF?.DATA_OBJ ?? [];
+    const maxResults = options?.maxResults ?? 1000;
+    const truncated = allData.length > maxResults;
+    const data = truncated ? allData.slice(0, maxResults) : allData;
+    return { data, totalCount: allData.length, truncated };
   }
 
   /**
@@ -177,6 +182,10 @@ export class DashboardClient {
       );
     }
 
-    return result.REGION_INFO ?? [];
+    const allRegions = result.REGION_INFO ?? [];
+    const maxResults = options?.maxResults ?? 1000;
+    return allRegions.length > maxResults
+      ? allRegions.slice(0, maxResults)
+      : allRegions;
   }
 }

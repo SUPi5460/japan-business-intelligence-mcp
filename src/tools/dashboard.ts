@@ -86,6 +86,13 @@ export const getIndicatorDataTool = {
       .string()
       .optional()
       .describe("End of time period (e.g. '2024')"),
+    maxResults: z
+      .number()
+      .int()
+      .min(1)
+      .max(10000)
+      .default(1000)
+      .describe("Maximum number of results to return (default 1000, max 10000)"),
     lang: langEnum,
   }),
   handler: async ({
@@ -93,12 +100,14 @@ export const getIndicatorDataTool = {
     regionCode,
     timePeriodFrom,
     timePeriodTo,
+    maxResults,
     lang,
   }: {
     indicatorCode: string;
     regionCode?: string;
     timePeriodFrom?: string;
     timePeriodTo?: string;
+    maxResults: number;
     lang: "JP" | "EN";
   }) => {
     const client = new DashboardClient();
@@ -106,6 +115,7 @@ export const getIndicatorDataTool = {
       regionCode,
       timePeriodFrom,
       timePeriodTo,
+      maxResults,
       lang,
     });
 
@@ -117,6 +127,8 @@ export const getIndicatorDataTool = {
             {
               indicatorCode,
               totalCount: result.totalCount,
+              showing: result.data.length,
+              truncated: result.truncated,
               data: result.data,
             },
             null,
